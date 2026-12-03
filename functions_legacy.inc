@@ -1871,6 +1871,11 @@ function plugin_getiteminfo_mediagallery($id, $what, $uid = 0, $options = array(
                     $props[$property] = $url;
                     break;
 
+                case 'preview_image':
+                    // Return an existing display derivative, never the original.
+                    $props[$property] = MG_mediaPreviewImage180($media, $thumbnail);
+                    break;
+
                 case 'image':
                 case 'thumbnail_url':
                     $props[$property] = isset($thumbnail[0]) ? $thumbnail[0] : '';

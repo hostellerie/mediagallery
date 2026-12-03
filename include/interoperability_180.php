@@ -164,6 +164,57 @@ function MG_albumIsPublic180($album_id)
  * @param int    $uid
  * @return mixed
  */
+/**
+ * Editorial preview URL for an already permission-approved Media instance.
+ * Prefer a real display derivative; fall back to the existing thumbnail.
+ */
+function MG_mediaPreviewImage180($media, $thumbnail)
+{
+    if ((int) $media->type === 0 && (int) $media->remote !== 1 && !empty($media->filename)) {
+        foreach (array_unique(array(ltrim((string) $media->mime_ext, '.'), 'jpg')) as $ext) {
+            if (!preg_match('/^[a-z0-9]+$/i', $ext)) {
+                continue;
+            }
+            $relative = 'disp/' . $media->filename[0] . '/' . $media->filename . '.' . $ext;
+            $resolved = MG_resolveMediaStorageFile180($relative);
+            if ($resolved !== false && MG_getImageInfo180($resolved['path']) !== false) {
+                return $resolved['url'];
+            }
+        }
+    }
+    return isset($thumbnail[0]) ? $thumbnail[0] : '';
+}
+
+/** Return a cover only from the already approved album's own media. */
+function MG_albumPreviewImage180($row, $uid)
+{
+    global $_TABLES;
+
+    $cover = isset($row['album_cover']) ? (string) $row['album_cover'] : '';
+    $filename = isset($row['album_cover_filename']) ? (string) $row['album_cover_filename'] : '';
+    $filters = array();
+    if ($cover !== '' && $cover !== '-1') {
+        $filters[] = "m.media_id='" . DB_escapeString($cover) . "'";
+    }
+    if ($filename !== '') {
+        $filters[] = "m.media_filename='" . DB_escapeString($filename) . "'";
+    }
+    if (empty($filters)) {
+        return '';
+    }
+    $sql = "SELECT m.media_id FROM {$_TABLES['mg_media']} AS m "
+        . "INNER JOIN {$_TABLES['mg_media_albums']} AS ma ON m.media_id=ma.media_id "
+        . "WHERE ma.album_id=" . (int) $row['album_id']
+        . " AND (" . implode(' OR ', $filters) . ") LIMIT 1";
+    $result = DB_query($sql);
+    if (!$result || DB_numRows($result) !== 1) {
+        return '';
+    }
+    $media = DB_fetchArray($result);
+    $image = plugin_getiteminfo_mediagallery($media['media_id'], 'preview_image', (int) $uid);
+    return is_string($image) ? $image : '';
+}
+
 function MG_getAlbumItemInfo180($album_id, $what, $uid = 0)
 {
     global $_TABLES, $_MG_CONF, $_USER;
@@ -178,7 +229,7 @@ function MG_getAlbumItemInfo180($album_id, $what, $uid = 0)
         $effective_uid = isset($_USER['uid']) ? (int) $_USER['uid'] : 1;
     }
 
-    $sql = "SELECT album_id, album_title, album_desc, last_update, hidden, "
+    $sql = "SELECT album_id, album_title, album_desc, album_cover, album_cover_filename, last_update, hidden, "
          . "owner_id, group_id, perm_owner, perm_group, perm_members, perm_anon "
          . "FROM {$_TABLES['mg_albums']} WHERE album_id=" . $album_id;
 
@@ -212,6 +263,10 @@ function MG_getAlbumItemInfo180($album_id, $what, $uid = 0)
             case 'url':
             case 'canonical_url':
                 $values[$property] = $url;
+                break;
+            case 'preview_image':
+            case 'image':
+                $values[$property] = isset($coverImage) ? $coverImage : ($coverImage = MG_albumPreviewImage180($row, $effective_uid));
                 break;
             case 'title':
                 $values[$property] = $row['album_title'];
@@ -297,7 +352,7 @@ function MG_getAlbumCollection180($what, $uid = 0, $options = array())
         $limit = 500;
     }
 
-    $sql = "SELECT album_id, album_title, album_desc, last_update, hidden, "
+    $sql = "SELECT album_id, album_title, album_desc, album_cover, album_cover_filename, last_update, hidden, "
          . "owner_id, group_id, perm_owner, perm_group, perm_members, perm_anon "
          . "FROM {$_TABLES['mg_albums']} WHERE album_id > 0";
 
@@ -351,6 +406,7 @@ function MG_getAlbumCollection180($what, $uid = 0, $options = array())
         $album_id = (int) $row['album_id'];
         $url = $_MG_CONF['site_url'] . '/album.php?aid=' . $album_id;
         $props = array();
+        $coverImage = null;
 
         foreach ($properties as $property) {
             switch ($property) {
@@ -360,6 +416,10 @@ function MG_getAlbumCollection180($what, $uid = 0, $options = array())
                 case 'url':
                 case 'canonical_url':
                     $props[$property] = $url;
+                    break;
+                case 'preview_image':
+                case 'image':
+                    $props[$property] = isset($coverImage) ? $coverImage : ($coverImage = MG_albumPreviewImage180($row, $effective_uid));
                     break;
                 case 'title':
                     $props[$property] = $row['album_title'];

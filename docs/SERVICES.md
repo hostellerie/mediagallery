@@ -424,3 +424,7 @@ Supported subtype values are `media` and `album`. Album IDs are namespaced as
 `album:<id>` so they cannot collide with media IDs. Permission filtering and
 hidden-album filtering remain owned by MediaGallery and are evaluated for the
 requested user ID.
+
+### Editorial preview images
+
+The item-info property `preview_image` returns an existing display-sized image for an accessible photo, falling back to its thumbnail. Album `image` and `preview_image` return the configured cover when it belongs to the approved album and is accessible to the requested user. The property never returns the original file. Media `mime_type` and `media_type` distinguish video from images.
