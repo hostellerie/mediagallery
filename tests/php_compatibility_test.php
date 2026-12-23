@@ -80,6 +80,7 @@ try {
     $_DB_table_prefix = 'gl_';
     $_TABLES = array('plugins' => 'gl_plugins');
     $_USER = array('uid' => 2);
+    $LANG32 = array(9 => 'Plugin upgraded'); // Geeklog core language message.
     $mg_test_anon = false;
     $mg_test_queries = array();
 

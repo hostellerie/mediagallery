@@ -134,9 +134,10 @@ function _processDirectory($album_id, $directory, $parse_sub, $delete, $userid)
 }
 
 
-function _MG_getFile($filename, $file, $album_id, $caption = '', $description = '', 
-                     $upload = 1, $purgefiles = 0, $filetype, $atttn, $thumbnail,
-                     $keywords='', $category=0, $dnc=0, $replace=0, $userid)
+// Internal CLI importer: its caller supplies every argument.
+function _MG_getFile($filename, $file, $album_id, $caption, $description,
+                     $upload, $purgefiles, $filetype, $atttn, $thumbnail,
+                     $keywords, $category, $dnc, $replace, $userid)
 {
     global $_CONF, $_MG_CONF, $_USER, $_TABLES, $LANG_MG01, $LANG_MG02;
 
