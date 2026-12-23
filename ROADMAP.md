@@ -9,7 +9,8 @@
 - [x] Harden incomplete installation configuration, optional podcast metadata and upload MIME logging.
 - [x] Avoid deprecated Latin-1/UTF-8 conversion functions on PHP 8.2 and newer in getID3.
 - [x] Add PHP 8.4 to the existing lint and standalone regression matrix without removing any previous version.
-- [ ] Confirm green CI runs for all five PHP versions and refresh the installable ZIP.
+- [x] Confirm green syntax and standalone regression checks on PHP 5.6, 7.4, 8.1, 8.3 and 8.4 (commit 87bd144).
+- [ ] Refresh the installable ZIP using a validated PHP version; explicitly pin PHP 8.4 in the packaging workflow.
 - [ ] Validate a fresh install and upgrade on a PHP 8.4-compatible Geeklog core with `E_ALL`: anonymous and authenticated menus, album and media display, user preferences, GD derivatives, EXIF/IPTC, audio/video metadata, RSS/podcast, FTP/ZIP and batch imports, administration and moderation.
 - [ ] Recheck a legacy Geeklog 2.1.1 / PHP 5.6 deployment (installation and upgrade, uploads, menus, feeds) and confirm PHP 8.1 on existing sites.
 - [ ] Audit remaining bundled getID3 1.9.21 modules against PHP 8.4 and assess a compatible upstream update separately; do not raise the PHP baseline without an explicit decision.

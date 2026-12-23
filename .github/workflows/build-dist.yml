@@ -23,7 +23,13 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Run public item-display contract test
+      - name: Setup validated PHP version
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+
+      - name: Run compatibility regression tests
         shell: bash
         run: |
           set -euo pipefail
