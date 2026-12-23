@@ -162,7 +162,7 @@ echo $rss->saveFeed("RSS1.0", "news/feed.xml");
 **************************************************************************/
 
 // your local timezone, set to "" to disable or for GMT
-define("TIME_ZONE","+01:00");
+define("TIME_ZONE","+00:00");
 
 
 
@@ -577,7 +577,7 @@ class FeedCreator extends HtmlDescribable {
 	 * @param int        length the maximum length the string should be truncated to
 	 * @return string    the truncated string
 	 */
-	function iTrunc($string, $length) {
+	public static function iTrunc($string, $length) {
 		if (strlen($string)<=$length) {
 			return $string;
 		}
@@ -758,7 +758,7 @@ class FeedDate {
 	 * @param mixed $dateString optional the date this FeedDate will represent. If not specified, the current date and time is used.
 	 */
 	public function __construct($dateString="") {
-		if ($dateString=="") $dateString = date("r");
+		if ($dateString === "" || $dateString === null) $dateString = time();
 
 		if (is_integer($dateString)) {
 			$this->unix = $dateString;
@@ -1709,7 +1709,7 @@ class PodcastItem {
 		foreach ($podcast_values as $key=>$value) {
 			if (in_array($key,array('enclosure_url','enclosure_length','enclosure_type'))) continue;
 
-			if (strlen($value)) $elements['itunes:'.$key] = MG_escape($value);
+			if ($value !== null && strlen((string) $value)) $elements['itunes:'.$key] = MG_escape($value);
 		}
 	}
 
@@ -1720,7 +1720,7 @@ class PodcastItem {
 	 * @access public
 	 */
 	function getMarkup() {
-		if (!strlen($this->enclosure_url) || ($this->enclosure_length==0) || !strlen($this->enclosure_type) ) return "";
+		if (!strlen((string) $this->enclosure_url) || ($this->enclosure_length==0) || !strlen((string) $this->enclosure_type) ) return "";
 
 		return sprintf(
 			"<enclosure url=\"%s\" length=\"%s\" type=\"%s\" />\n",

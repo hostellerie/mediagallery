@@ -877,6 +877,8 @@ function MG_getValidFileTypes($album_id)
 */
 function MG_escape($str)
 {
+    // Optional feed and metadata fields may be NULL.
+    $str = (string) $str;
     static $charset = NULL;
     if ($charset == NULL) $charset = COM_getCharset();
     $str = str_replace(

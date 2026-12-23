@@ -14,6 +14,15 @@ MediaGallery 2.0.0 is an interoperability, sitemap and SEO release built on the 
 - Preserves Geeklog 2.1.1+ and PHP 5.6-compatible syntax while validating current PHP releases.
 - No database schema migration is required from MediaGallery 1.9.0.
 
+## PHP 8.4 compatibility maintenance
+
+- Fix the user-menu warning when the legacy MP3 preference is absent, preserving existing explicit settings.
+- Handle an unavailable installed-version value and incomplete member-album settings.
+- Avoid deprecated character conversion calls in the bundled getID3 Latin-1/UTF-8 conversion paths.
+- Make optional feed and podcast fields null-safe, correct the feed truncation method declaration, and use Unix timestamps with UTC dates in RSS.
+- Avoid missing MIME metadata warnings when upload debug logging is enabled.
+- Extend CI to PHP 8.4, with syntax diagnostics and standalone regression tests on PHP 5.6, 7.4, 8.1, 8.3 and 8.4. A live Geeklog integration test remains necessary.
+
 ## Compatibility
 
 - Geeklog 2.1.1 or newer, including Geeklog 2.2.2.

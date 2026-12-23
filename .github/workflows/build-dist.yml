@@ -28,6 +28,7 @@ jobs:
         run: |
           set -euo pipefail
           php tests/public_item_display_contract_test.php
+          php tests/php_compatibility_test.php
 
       - name: Build dist archive
         shell: bash
@@ -50,6 +51,7 @@ jobs:
             --exclude='.github/' \
             --exclude='.build-request' \
             --exclude='dist/' \
+            --exclude='tests/' \
             --exclude='package/' \
             --exclude='.idea/' \
             --exclude='tmp/'

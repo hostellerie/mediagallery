@@ -234,7 +234,8 @@ function MG_getMediaMetaData( $filename ) {
 
     if ( $_CONF['debug_image_upload'] ) {
         COM_errorLog("MG_getMediaMetaData: getID3 analyzing file: " . $filename);
-        COM_errorLog("MG_getMediaMetaData: getID3 found mime_type: " . $ThisFileInfo['mime_type']);
+        COM_errorLog("MG_getMediaMetaData: getID3 found mime_type: "
+            . (isset($ThisFileInfo['mime_type']) ? $ThisFileInfo['mime_type'] : 'unknown'));
     }
 
     if ( isset($ThisFileInfo['error']) ) {

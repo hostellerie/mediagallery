@@ -43,7 +43,7 @@ require_once __DIR__ . '/version.php';
 global $_TABLES, $_DB_table_prefix; // Needs to be set for when plugin enabled (if plugin already disabled)
 $_MG_CONF = array();
 $_MG_CONF['pi_version'] = MG_VERSION;
-$_MG_CONF['installed_version'] = DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'mediagallery'");
+$_MG_CONF['installed_version'] = (string) DB_getItem($_TABLES['plugins'], 'pi_version', "pi_name = 'mediagallery'");
 $_MG_CONF['var_current_code'] = version_compare($_MG_CONF['installed_version'], $_MG_CONF['pi_version'], '>=');
 $_MG_CONF['custom_image_width'] = 0;
 $_MG_CONF['custom_image_height'] = 0;
@@ -303,26 +303,22 @@ foreach ($mg_formats_180 as $mg_format_180) {
 }
 unset($mg_formats_180, $mg_format_180, $admin_key_180, $member_key_180);
 
-/*
-$_MG_CONF['up_mp3_player_enabled'] = 0;
-
-if ($_MG_CONF['installed_version']) {
-    $_MG_CONF['dfid'] = '19';
-	if (COM_versionCompare(VSERSION, '2.2.2', '>=') {
-        $_MG_CONF['dateformat'] = Locale::dateFormatIdToString($_MG_CONF['dfid']);
-	} else {
-        $_MG_CONF['dateformat'] = DB_getItem($_TABLES['dateformats'], 'format', "dfid = {$_MG_CONF['dfid']}");
-	}
-
-    // safety checks....
-    if ($_MG_CONF['album_display_columns'] < 1) {
-        $_MG_CONF['album_display_columns'] = 1;
-    }
-    if ($_MG_CONF['album_display_rows'] < 1) {
-        $_MG_CONF['album_display_rows'] = 9;
+// Optional preferences may be absent in fresh installs or while upgrading.
+// In particular the obsolete MP3 player setting is no longer registered.
+foreach (array(
+    'up_display_rows_enabled',
+    'up_display_columns_enabled',
+    'up_mp3_player_enabled',
+    'up_av_playback_enabled',
+    'up_thumbnail_size_enabled',
+    'member_albums',
+) as $mg_optional_key) {
+    if (!isset($_MG_CONF[$mg_optional_key])) {
+        $_MG_CONF[$mg_optional_key] = 0;
     }
 }
-*/
+unset($mg_optional_key);
+
 if (version_compare($_MG_CONF['installed_version'], '1.7.0', '>=')) {
 	if (COM_versionCompare(VERSION, '2.2.2', '>=')) {
         $_MG_CONF['dateformat'] = \Geeklog\Locale::dateFormatIdToString($_MG_CONF['dfid']);
@@ -1262,15 +1258,16 @@ function plugin_getuseroption_mediagallery()
 
     $menuitems = array();
 
-    if ($_MG_CONF['up_display_rows_enabled'] != 0 ||
-        $_MG_CONF['up_display_columns_enabled'] != 0 ||
-        $_MG_CONF['up_mp3_player_enabled'] != 0 ||
-        $_MG_CONF['up_av_playback_enabled'] != 0 ||
-        $_MG_CONF['up_thumbnail_size_enabled'] != 0) {
+    if (!empty($_MG_CONF['up_display_rows_enabled']) ||
+        !empty($_MG_CONF['up_display_columns_enabled']) ||
+        !empty($_MG_CONF['up_mp3_player_enabled']) ||
+        !empty($_MG_CONF['up_av_playback_enabled']) ||
+        !empty($_MG_CONF['up_thumbnail_size_enabled'])) {
         $menuitems[] = array($LANG_MG01['user_prefs'], $_MG_CONF['site_url'] . '/userprefs.php', 0);
     }
 
-    if ($_MG_CONF['member_albums'] == 1 && $_MG_CONF['link_to_member_album'] == 1) {
+    if (isset($_MG_CONF['member_albums'], $_MG_CONF['link_to_member_album'], $_MG_CONF['member_album_root'])
+        && $_MG_CONF['member_albums'] == 1 && $_MG_CONF['link_to_member_album'] == 1) {
         $sql = "SELECT album_id FROM {$_TABLES['mg_albums']} WHERE owner_id=" . $_USER['uid']
              . " AND album_parent='" . $_MG_CONF['member_album_root'] . "' LIMIT 1";
         $result = DB_query($sql);

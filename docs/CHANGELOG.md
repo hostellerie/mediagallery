@@ -1,6 +1,14 @@
 # MediaGallery changelog
 
-This changelog tracks the maintained MediaGallery development line. MediaGallery 1.9.0 is the current release line; the 1.8.0 section below records the modernization foundation carried forward into 1.9.0.
+This changelog tracks the maintained MediaGallery development line. MediaGallery 2.0.0 is the current release line; the 1.8.0 section below records the modernization foundation carried forward into 1.9.0.
+
+## 2.0.0 — PHP 8.4 compatibility maintenance
+
+- Make optional user preferences, incomplete installed metadata and member-album configuration safe.
+- Replace deprecated getID3 Latin-1/UTF-8 calls on modern PHP.
+- Fix RSS/podcast null handling, static truncation and locale-independent UTC timestamps.
+- Tolerate missing MIME metadata during upload debug logging.
+- Extend CI and regression coverage to PHP 8.4 while retaining PHP 5.6 as the baseline.
 
 ## 1.9.0 — release candidate
 

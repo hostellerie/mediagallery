@@ -29,6 +29,7 @@ jobs:
           - '7.4'
           - '8.1'
           - '8.3'
+          - '8.4'
 
     steps:
       - name: Checkout
@@ -45,8 +46,17 @@ jobs:
         run: |
           set -euo pipefail
           while IFS= read -r -d '' file; do
-            php -l "$file"
+            output=$(php -d error_reporting=-1 -d display_errors=stderr -l "$file" 2>&1) || { printf '%s\n' "$output"; exit 1; }
+            printf '%s\n' "$output"
+            if grep -Ei '(Deprecated:|Warning:|Fatal error:|Parse error:)' <<<"$output"; then
+              exit 1
+            fi
           done < <(find . -type f \( -name '*.php' -o -name '*.inc' \) -print0)
+
+      - name: Run compatibility regression tests
+        run: |
+          php tests/public_item_display_contract_test.php
+          php tests/php_compatibility_test.php
 
   build-archive:
     name: Build validated test archive

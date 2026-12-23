@@ -186,11 +186,8 @@ function MG_processAlbumFeedItems(&$rss, $aid, &$album_data)
             $item->podcast->enclosure_type = $row['mime_type'];
         }
 
-        if (is_callable('COM_strftime')) {
-	        $item->date = COM_strftime("%a, %d %b %Y %H:%M:%S %z", $row['media_time']);
-		} else {
-    	    $item->date = strftime("%a, %d %b %Y %H:%M:%S %z", $row['media_time']);
-		}
+        // FeedDate accepts Unix timestamps directly; avoid locale-dependent parsing.
+        $item->date = (int) $row['media_time'];
 
         $item->source = $_CONF['site_url'];
         if ($row['artist'] != '') {
@@ -279,11 +276,8 @@ function MG_parseAlbumsRSS(&$rss, $aid)
                 $item->descriptionTruncSize = 500;
                 $item->descriptionHtmlSyndicated = true;
 
-                if (is_callable('COM_strftime')) {
-                    $item->date = COM_strftime("%a, %d %b %Y %H:%M:%S %z", $album_data['last_update']);
-                } else {
-                    $item->date = strftime("%a, %d %b %Y %H:%M:%S %z", $album_data['last_update']);
-                }
+                // FeedDate accepts Unix timestamps directly; avoid locale-dependent parsing.
+                $item->date = (int) $album_data['last_update'];
 
                 $item->source = $_CONF['site_url'];
                 if ($album_data['owner_id'] != '') {

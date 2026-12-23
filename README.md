@@ -7,7 +7,9 @@ MediaGallery is a full-featured media gallery plugin for Geeklog. The `mediagall
 ## Compatibility target
 
 - Geeklog **2.1.1 or newer**, including Geeklog 2.2.2
-- PHP **5.6 or newer**; syntax validation covers PHP 5.6, 7.4, 8.1 and 8.3
+- PHP **5.6 or newer**; CI targets PHP 5.6, 7.4, 8.1, 8.3 and 8.4 with syntax checks and standalone regression tests
+
+PHP 8.4 compatibility of the entire installed site also depends on Geeklog core and other installed plugins. Full runtime validation on a PHP 8.4 Geeklog installation remains required.
 
 MediaGallery 2.0.0 preserves the transition compatibility policy introduced in 1.8.0 so existing Geeklog 2.1.1 sites can upgrade before or alongside a Geeklog core migration.
 

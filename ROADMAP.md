@@ -1,3 +1,25 @@
+# MediaGallery 2.0.0 — PHP compatibility maintenance
+
+**Branch:** `mediagallery_2.0.0`
+**Minimum unchanged:** Geeklog 2.1.1, PHP 5.6.0.
+
+## PHP 8.4
+
+- [x] Correct the missing optional MP3 preference in the Geeklog user-menu callback and bootstrap.
+- [x] Harden incomplete installation configuration, optional podcast metadata and upload MIME logging.
+- [x] Avoid deprecated Latin-1/UTF-8 conversion functions on PHP 8.2 and newer in getID3.
+- [x] Add PHP 8.4 to the existing lint and standalone regression matrix without removing any previous version.
+- [ ] Confirm green CI runs for all five PHP versions and refresh the installable ZIP.
+- [ ] Validate a fresh install and upgrade on a PHP 8.4-compatible Geeklog core with `E_ALL`: anonymous and authenticated menus, album and media display, user preferences, GD derivatives, EXIF/IPTC, audio/video metadata, RSS/podcast, FTP/ZIP and batch imports, administration and moderation.
+- [ ] Recheck a legacy Geeklog 2.1.1 / PHP 5.6 deployment (installation and upgrade, uploads, menus, feeds) and confirm PHP 8.1 on existing sites.
+- [ ] Audit remaining bundled getID3 1.9.21 modules against PHP 8.4 and assess a compatible upstream update separately; do not raise the PHP baseline without an explicit decision.
+- [ ] Confirm date formatting via Geeklog's `COM_strftime` on modern core; the localized legacy fallback remains for older Geeklog/PHP combinations.
+- [ ] Record full integration test results and any remaining core/plugin-specific errors before claiming complete PHP 8.4 compatibility.
+
+The following historical roadmap records the 1.8.0 modernization foundation.
+
+---
+
 # MediaGallery 1.8.0 Roadmap
 
 MediaGallery 1.8.0 is a modernization, hardening and interoperability release. Implementation and release validation are complete.

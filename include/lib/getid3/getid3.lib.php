@@ -864,10 +864,10 @@ class getid3_lib
 	 * @return string
 	 */
 	public static function iconv_fallback_iso88591_utf8($string, $bom=false) {
-		if (function_exists('utf8_encode')) {
+		if (PHP_VERSION_ID < 80200 && function_exists('utf8_encode')) {
 			return utf8_encode($string);
 		}
-		// utf8_encode() unavailable, use getID3()'s iconv_fallback() conversions (possibly PHP is compiled without XML support)
+		// Use the existing byte conversion when utf8_encode is deprecated or unavailable.
 		$newcharstring = '';
 		if ($bom) {
 			$newcharstring .= "\xEF\xBB\xBF";
@@ -936,46 +936,26 @@ class getid3_lib
 	 * @return string
 	 */
 	public static function iconv_fallback_utf8_iso88591($string) {
-		if (function_exists('utf8_decode')) {
+		if (PHP_VERSION_ID < 80200 && function_exists('utf8_decode')) {
 			return utf8_decode($string);
 		}
-		// utf8_decode() unavailable, use getID3()'s iconv_fallback() conversions (possibly PHP is compiled without XML support)
-		$newcharstring = '';
-		$offset = 0;
-		$stringlength = strlen($string);
-		while ($offset < $stringlength) {
-			if ((ord($string[$offset]) | 0x07) == 0xF7) {
-				// 11110bbb 10bbbbbb 10bbbbbb 10bbbbbb
-				$charval = ((ord($string[($offset + 0)]) & 0x07) << 18) &
-						   ((ord($string[($offset + 1)]) & 0x3F) << 12) &
-						   ((ord($string[($offset + 2)]) & 0x3F) <<  6) &
-							(ord($string[($offset + 3)]) & 0x3F);
-				$offset += 4;
-			} elseif ((ord($string[$offset]) | 0x0F) == 0xEF) {
-				// 1110bbbb 10bbbbbb 10bbbbbb
-				$charval = ((ord($string[($offset + 0)]) & 0x0F) << 12) &
-						   ((ord($string[($offset + 1)]) & 0x3F) <<  6) &
-							(ord($string[($offset + 2)]) & 0x3F);
-				$offset += 3;
-			} elseif ((ord($string[$offset]) | 0x1F) == 0xDF) {
-				// 110bbbbb 10bbbbbb
-				$charval = ((ord($string[($offset + 0)]) & 0x1F) <<  6) &
-							(ord($string[($offset + 1)]) & 0x3F);
-				$offset += 2;
-			} elseif ((ord($string[$offset]) | 0x7F) == 0x7F) {
-				// 0bbbbbbb
-				$charval = ord($string[$offset]);
-				$offset += 1;
-			} else {
-				// error? throw some kind of warning here?
-				$charval = false;
-				$offset += 1;
-			}
-			if ($charval !== false) {
-				$newcharstring .= (($charval < 256) ? chr($charval) : '?');
-			}
-		}
-		return $newcharstring;
+		// Decode valid UTF-8 sequences without deprecated functions or optional
+		// extensions. ISO-8859-1 cannot represent code points above U+00FF.
+		return preg_replace_callback(
+			'/[\x00-\x7F]|[\xC2-\xDF][\x80-\xBF]|\xE0[\xA0-\xBF][\x80-\xBF]|[\xE1-\xEC\xEE-\xEF][\x80-\xBF]{2}|\xED[\x80-\x9F][\x80-\xBF]|\xF0[\x90-\xBF][\x80-\xBF]{2}|[\xF1-\xF3][\x80-\xBF]{3}|\xF4[\x80-\x8F][\x80-\xBF]{2}|[\x00-\xFF]/',
+			function ($match) {
+				$bytes = $match[0];
+				$first = ord($bytes[0]);
+				if ($first < 128) {
+					return $bytes;
+				}
+				if (strlen($bytes) === 2 && ($first === 0xC2 || $first === 0xC3)) {
+					return chr((($first & 0x1F) << 6) | (ord($bytes[1]) & 0x3F));
+				}
+				return '?';
+			},
+			$string
+		);
 	}
 
 	/**
